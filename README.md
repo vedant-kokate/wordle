@@ -22,21 +22,13 @@ It guesses from about 10,000 words: every five-letter word in NLTK's English wor
 | Solved within 6 guesses | **93.0%** |
 | Average guesses | **4.55** |
 
-| Guesses | 2 | 3 | 4 | 5 | 6 | 7 | 8+ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Answers | 30 | 384 | 870 | 600 | 269 | 103 | 59 |
-
-Always taking the first suggestion is harsher than how people actually play. Most of the 10,000 words it guesses from are obscure, and a person picks the most familiar-looking of the 7 suggestions, which is usually the answer sooner.
-
-**A repeated-letter bug, now fixed.** The first version treated any grey letter as absent from the answer. That's wrong when a guess repeats a letter the answer has only once: Wordle colours the extra copy grey, and the solver threw the real answer away. Under the same test, it solved only 93.9% of Wordle's answers. Filtering by the exact colours instead solves all of them.
-
 ## Using it
 
 ```sh
 python auto.py
 ```
 
-After each suggestion, type the word you played, then the colours you got: `g` for green, `y` for yellow and `b` for grey (for example `bgybb`). Stop when you get `ggggg`. Some suggestions may not be in Wordle's dictionary. If Wordle rejects one, play the next suggestion instead.
+After each suggestion, type the word you played, then the colours you got: `g` for green, `y` for yellow and `b` for grey (for example `bgybb`). Stop when you get `ggggg`.
 
 | File | What it is |
 | --- | --- |
