@@ -1,90 +1,68 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
+
+SUGGESTIONS = 7
+
+
+def load_words():
+    """Every five-letter word from NLTK, plus Wordle's own answer list (NLTK misses words like 'began')."""
+    words = set(open("words.txt").readline().split())
+    words |= set(open("answers.txt").read().split())
+    return sorted(words)
+
 
 def freq(words):
-    fr=defaultdict(int)
+    fr = defaultdict(int)
     for w in words:
         for ch in w:
-            fr[ch]+=1
+            fr[ch] += 1
     return fr
 
-def best_words(words,fr):
-    bword=[]
-    m=-1
-    for w in words:
-        score = getscore(w,fr)
-        bword.append((score,w))
-    bword.sort(reverse=True)
-    ans=[]
-    for i in range(min(7,len(bword))):
-        ans.append(bword[i][1])
-    return ans
 
-def getscore(w,fr):
-    sc=0
-    for l in set(w):
-        if l not in g and l not in y:
-            sc+=fr[l]
-    return sc
+def getscore(w, fr, g):
+    # Each distinct letter counts once; letters already known to be green add nothing new.
+    return sum(fr[l] for l in set(w) if l not in g)
 
-f=open('words.txt','r')
-words=set(f.readline().split())
-r=set()
-g=['']*5
-y=defaultdict(list)
-guesswords=list(words)
-while True:
-    print('Total possible words =',len(guesswords))
-    # print(guesswords[:20])
-    fr = freq(guesswords)
-    myguess=best_words(guesswords, fr)
-    print('Best guesses -',*myguess,sep=",")
-    # print("=========")
-    guesswords=[]
-    print("your guess?",sep=" ")
-    guess=input().strip()
-    print('result?')
-    s=input().strip()
-    if s=="ggggg":
-        break
-    # print("taken input")
 
-    for i in range(5):
-        if s[i]=='b':
-            r.add(guess[i])
-        elif s[i]=='g':
-            g[i]=guess[i]
-        else:
-            y[i].append(guess[i])
-    # print(r,g,y)
-    
-    rcount=0
-    for w in words:
-        flag=True
+def best_words(words, g, n=SUGGESTIONS):
+    fr = freq(words)
+    return sorted(words, key=lambda w: (getscore(w, fr, g), w), reverse=True)[:n]
+
+
+def feedback(guess, answer):
+    """The colours Wordle shows for `guess` if the answer is `answer` (g/y/b), repeated letters included."""
+    result = ["b"] * 5
+    left = Counter(a for a, b in zip(answer, guess) if a != b)
+    for i, (gch, ach) in enumerate(zip(guess, answer)):
+        if gch == ach:
+            result[i] = "g"
+        elif left[gch] > 0:
+            result[i] = "y"
+            left[gch] -= 1
+    return "".join(result)
+
+
+def filter_words(words, guess, result):
+    # A word is still possible only if it would have produced exactly these colours.
+    return [w for w in words if feedback(guess, w) == result]
+
+
+def main():
+    words = load_words()
+    g = [""] * 5
+    while True:
+        print("Total possible words =", len(words))
+        print("Best guesses -", *best_words(words, g), sep=",")
+        print("your guess?")
+        guess = input().strip().lower()
+        print("result?")
+        s = input().strip().lower()
+        if s == "ggggg":
+            break
         for i in range(5):
-            if w[i] in r:
-                # print('r')
-                rcount+=1
-                flag=False
-                break
-            if g[i]!='' and w[i]!=g[i]:
-                # print('g')
-                flag=False
-                break
-            if w[i] in y[i]:
-                # print("here")
-                flag=False
-                break
-        for v in y.values():
-            if v!=[]:
-                for val in v:
-                    if val not in w:
-                        flag=False
-                        break
-        if flag:
-            guesswords.append(w)
+            if s[i] == "g":
+                g[i] = guess[i]
+        words = filter_words(words, guess, s)
 
 
-                
-
-
-
+if __name__ == "__main__":
+    main()

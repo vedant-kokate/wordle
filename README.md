@@ -1,15 +1,28 @@
-# wordle
+# Wordle solver
 
-## Instruction to use
+A small helper for [Wordle](https://www.nytimes.com/games/wordle/index.html), written in January 2022. You tell it each guess and the colours you got back. It narrows down the words that could still be the answer and suggests the 7 best guesses to try next.
 
-1. At every step, 7 best words will be suggested and the total count number of possible words will be printed
+<img src="cmd.png" alt="The solver running in a terminal, suggesting guesses" height="400" width="400"/><img src="eg.png" alt="The matching Wordle game" height="400" width="400"/>
 
-2. for every attempt, write your word on the first line and the result on the next line. 
-3. g, y, b, would be used for green, yellow and black respectively. 
+## How it picks a guess
 
-Note - Some words may not work as they might not be in the wordle dictionary
+1. **Keep only the words that fit every clue so far.** A word stays possible only if, played against it, your guess would have shown exactly the colours you got. That handles repeated letters the way Wordle does: if you guess *speed* and only one `e` lights up, words with a single `e` are kept.
+2. **Score each remaining word by how common its letters are.** Count how often each letter appears across the words that are still possible. A word's score is the total for its distinct letters, leaving out letters already known to be green. Common letters split the remaining words most evenly, so a guess that uses many of them rules out the most words. Each letter counts only once per word, so the solver prefers five different letters to repeats.
+3. **Suggest the top 7.**
 
------
+It guesses from about 10,000 words: every five-letter word in NLTK's English word list (`words.txt`), plus Wordle's own 2,315 answers (`answers.txt`). The answers are needed because NLTK leaves out words like *began*. With the full list, the first suggestion is **OREAS**.
 
+## Using it
 
-<img src="cmd.png" alt="drawing" height="400" width="400"/><img src="eg.png" alt="drawing" height="400" width="400"/>
+```sh
+python auto.py
+```
+
+After each suggestion, type the word you played, then the colours you got: `g` for green, `y` for yellow and `b` for grey (for example `bgybb`). Stop when you get `ggggg`.
+
+| File | What it is |
+| --- | --- |
+| `auto.py` | The interactive solver |
+| `manual.py` | An earlier version, with the clues typed into the code |
+| `answers.txt` | Wordle's original 2,315 answers |
+| `getting all the words.py` | Builds `words.txt` from NLTK's word list |
