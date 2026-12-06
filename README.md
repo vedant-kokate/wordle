@@ -12,16 +12,6 @@ A small helper for [Wordle](https://www.nytimes.com/games/wordle/index.html), wr
 
 It guesses from about 10,000 words: every five-letter word in NLTK's English word list (`words.txt`), plus Wordle's own 2,315 answers (`answers.txt`). The answers are needed because NLTK leaves out words like *began*. With the full list, the first suggestion is **OREAS**.
 
-## How well it does
-
-[`simulate.py`](simulate.py) plays the solver in `auto.py` against every one of Wordle's 2,315 answers. In each game it always plays its top suggestion, and the colours follow Wordle's rules, including repeated letters.
-
-| | |
-| --- | --- |
-| Solved | **100%** (2,315 of 2,315) |
-| Solved within 6 guesses | **93.0%** |
-| Average guesses | **4.55** |
-
 ## Using it
 
 ```sh
@@ -32,8 +22,7 @@ After each suggestion, type the word you played, then the colours you got: `g` f
 
 | File | What it is |
 | --- | --- |
-| `auto.py` | The interactive solver; its functions are what `simulate.py` measures |
+| `auto.py` | The interactive solver |
 | `manual.py` | An earlier version, with the clues typed into the code |
-| `simulate.py` | Plays every answer and reports the numbers above (`python simulate.py words.txt` plays all of NLTK's words instead) |
 | `answers.txt` | Wordle's original 2,315 answers |
 | `getting all the words.py` | Builds `words.txt` from NLTK's word list |
